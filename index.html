@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Registro — Tarjeta Profesional</title>
+<link rel="icon" type="image/png" href="ico.png" />
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent1: #6c63ff;
+    --accent2: #5bd1c6;
+    --card-bg: #0b0b0b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Work Sans",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  html,body{height:100%;background:linear-gradient(135deg,#1f1c2c,#928dab);color:#fff;-webkit-font-smoothing:antialiased;}
+  .page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .panel{width:100%;max-width:430px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.28));border-radius:20px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,0.5);backdrop-filter:blur(6px);}
+  h1{font-size:20px;margin-bottom:8px}
+  .subtitle{font-size:13px;color:rgba(255,255,255,0.85);margin-bottom:14px}
+  form{display:flex;flex-direction:column;gap:10px}
+  label{font-weight:600;font-size:13px;margin-bottom:6px;color:rgba(255,255,255,0.95)}
+  input,input::placeholder,select{font-size:15px}
+  .input,select{width:100%;padding:12px 14px;border-radius:12px;border:none;background:rgba(255,255,255,0.03);color:#fff;outline:none}
+  .input:focus,select:focus{box-shadow:0 8px 20px rgba(108,99,255,0.12);transform:translateY(-1px)}
+  .row{display:flex;gap:8px}
+  .photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .thumb{width:64px;height:64px;border-radius:10px;overflow:hidden;border:2px solid transparent;cursor:pointer;flex:0 0 64px;display:flex;align-items:center;justify-content:center;background:#111}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb.selected{border-color:var(--accent1);box-shadow:0 6px 18px rgba(108,99,255,0.18);transform:translateY(-3px)}
+  .strength-wrap{margin-top:6px}
+  .strength-track{height:10px;border-radius:8px;background:rgba(255,255,255,0.06);overflow:hidden}
+  .strength-bar{height:100%;width:0%;background:linear-gradient(90deg,#ff4d4f,#ffb86b);transition:width .28s ease,background .28s ease}
+  .strength-label{text-align:right;font-size:13px;margin-top:6px;color:rgba(255,255,255,0.9)}
+  .btn{width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(180deg,var(--accent1),#5751d6);color:#fff;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 10px 30px rgba(92,73,246,0.18)}
+  .hint{font-size:12px;color:rgba(255,255,255,0.75);margin-top:8px}
+  .small{font-size:12px;color:rgba(255,255,255,0.65)}
+
+  /* Fullscreen black stage shown after submit */
+  .stage{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#000;
+    z-index:60;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .35s ease;
+    flex-direction:column;
+  }
+  .stage.visible{opacity:1;pointer-events:all}
+
+  /* professional card */
+  .ine-card{
+    width:92%;
+    max-width:420px;
+    background: linear-gradient(180deg,#0f1113,#0b0b0b);
+    color:#fff;
+    border-radius:14px;
+    padding:18px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 8px 30px rgba(0,0,0,0.6);
+    transform: translateY(24px) scale(0.98);
+    opacity:0;
+    transition: transform .55s cubic-bezier(.2,.9,.28,1), opacity .45s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .stage.visible .ine-card{transform:translateY(0) scale(1); opacity:1}
+
+  /* card layout */
+  .card-top{display:flex;gap:12px;align-items:flex-start}
+  .photo-wrap{width:88px;height:88px;border-radius:10px;overflow:hidden;background:#222;flex:0 0 88px;border:3px solid rgba(255,255,255,0.06)}
+  .photo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+  .card-meta{flex:1;display:flex;flex-direction:column;gap:6px}
+  .card-meta .name{font-size:18px;font-weight:700;letter-spacing:0.2px}
+  .card-meta .sub{font-size:13px;color:rgba(255,255,255,0.78)}
+  .id-badge{margin-top:8px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));display:inline-block;font-weight:700;font-size:12px}
+
+  .card-body{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:10px;border-radius:8px;font-size:13px}
+  .field label{display:block;font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:6px;font-weight:700}
+  .field .value{font-weight:700;color:var(--accent1)}
+
+  .accept-btn{margin-top:20px;width:40%;padding:10px;border:none;border-radius:10px;background:var(--accent1);color:#fff;font-weight:700;font-size:15px;cursor:pointer;align-self:center;box-shadow:0 6px 18px rgba(108,99,255,0.18);}
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="panel" role="main" aria-labelledby="heading">
+      <h1 id="heading">Registro Seguro</h1>
+      <div class="subtitle">Crea nombre, contraseña y elige foto para tu tarjeta profesional</div>
+
+      <form id="registerForm" autocomplete="off" novalidate>
+        <div>
+          <label for="username">Nombre de usuario</label>
+          <input id="username" class="input" type="text" placeholder="Tu nombre nuevo" required maxlength="40" />
+        </div>
+
+        <div>
+          <label for="password">Contraseña</label>
+          <input id="password" class="input" type="password" placeholder="Crea una contraseña segura" required />
+        </div>
+
+        <div class="strength-wrap">
+          <div class="strength-track"><div id="strengthBar" class="strength-bar" style="width:0%"></div></div>
+          <div id="strengthLabel" class="strength-label">Seguridad: —</div>
+        </div>
+
+        <div>
+          <label>Elige una foto (fto1 - fto6)</label>
+          <div class="photos" id="photoChooser" aria-label="Elige avatar"></div>
+          <div class="small">Toca una miniatura para seleccionarla. La foto aparecerá en la esquina superior izquierda de la tarjeta final.</div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn">Registrar y ver tarjeta</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fullscreen stage -->
+  <div id="stage" class="stage" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="ine-card" role="document" aria-live="polite">
+      <div class="card-top">
+        <div class="photo-wrap" id="finalPhotoWrap"></div>
+        <div class="card-meta">
+          <div class="name" id="finalName">—</div>
+          <div class="sub" id="finalSubtitle">Tarjeta profesional - ID</div>
+          <div class="id-badge" id="finalBadge">USUARIO</div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="field">
+          <label>Nombre</label>
+          <div class="value" id="fieldName">—</div>
+        </div>
+        <div class="field">
+          <label>Edad</label>
+          <div class="value" id="fieldAge">—</div>
+        </div>
+
+        <div class="field">
+          <label>Ciudad natal</label>
+          <div class="value" id="fieldCity">—</div>
+        </div>
+        <div class="field">
+          <label>Contraseña</label>
+          <div class="value" id="fieldPass">—</div>
+        </div>
+      </div>
+
+      <button class="accept-btn" id="acceptBtn">Aceptar</button>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const photoChooser = document.getElementById('photoChooser');
+  const selected = { key:'fto1' };
+
+  // Load real PNG images (fto1.png .. fto6.png)
+  ['fto1','fto2','fto3','fto4','fto5','fto6'].forEach((k, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'thumb';
+    if(idx===0) div.classList.add('selected');
+    div.dataset.key = k;
+    const img = document.createElement('img');
+    img.src = `${k}.png`;
+    img.alt = k;
+    div.appendChild(img);
+    photoChooser.appendChild(div);
+
+    div.addEventListener('click', ()=>{
+      Array.from(photoChooser.children).forEach(c=>c.classList.remove('selected'));
+      div.classList.add('selected');
+      selected.key = k;
+    });
+  });
+
+  // Password strength
+  const passwordInput = document.getElementById('password');
+  const strengthBar = document.getElementById('strengthBar');
+  const strengthLabel = document.getElementById('strengthLabel');
+
+  function scorePassword(val){
+    let s=0;
+    if(!val) return 0;
+    if(val.length >= 8) s++;
+    if(/[A-Z]/.test(val)) s++;
+    if(/[a-z]/.test(val)) s++;
+    if(/[0-9]/.test(val)) s++;
+    if(/[\W_]/.test(val)) s++;
+    return s;
+  }
+
+  function updateStrength(val){
+    const s = scorePassword(val);
+    let pct=0, label='Muy débil', bg='linear-gradient(90deg,#ff4d4f,#ffb86b)';
+    switch(s){
+      case 0: case 1: pct=20; label='Muy débil'; bg='linear-gradient(90deg,#ff4d4f,#ff7a6b)'; break;
+      case 2: pct=40; label='Débil'; bg='linear-gradient(90deg,#ff7a00,#ffb86b)'; break;
+      case 3: pct=60; label='Media'; bg='linear-gradient(90deg,#ffb86b,#ffd36b)'; break;
+      case 4: pct=80; label='Fuerte'; bg='linear-gradient(90deg,#9be15d,#51c46f)'; break;
+      case 5: pct=100; label='Muy fuerte'; bg='linear-gradient(90deg,#4ade80,#16a34a)'; break;
+    }
+    strengthBar.style.width = pct+'%';
+    strengthBar.style.background = bg;
+    strengthLabel.textContent = 'Seguridad: '+label;
+  }
+  passwordInput.addEventListener('input', e=>updateStrength(e.target.value));
+  passwordInput.addEventListener('paste', ()=>setTimeout(()=>updateStrength(passwordInput.value),10));
+
+  // Form submit
+  const form = document.getElementById('registerForm');
+  const stage = document.getElementById('stage');
+  const finalPhotoWrap = document.getElementById('finalPhotoWrap');
+  const finalName = document.getElementById('finalName');
+  const finalBadge = document.getElementById('finalBadge');
+  const fieldName = document.getElementById('fieldName');
+  const fieldAge = document.getElementById('fieldAge');
+  const fieldCity = document.getElementById('fieldCity');
+  const fieldPass = document.getElementById('fieldPass');
+  const acceptBtn = document.getElementById('acceptBtn');
+
+  function askExtraInfo(callback){
+    const age = prompt('Ingresa tu edad (15,18,20,25,28,32):','18');
+    if(!age) return;
+    const city = prompt('Ingresa tu ciudad natal (Monterrey,Galeana,Linares,Guadalajara):','Monterrey');
+    if(!city) return;
+    callback({age,city});
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value;
+    if(!name){ alert('Ingresa nombre de usuario'); return; }
+    if(!pass || pass.length<8){ alert('Contraseña debe tener al menos 8 caracteres'); return; }
+
+    askExtraInfo(function(extra){
+      if(!extra) return;
+
+      const img = document.createElement('img');
+      img.src = selected.key+'.png';
+      img.alt = selected.key;
+      finalPhotoWrap.innerHTML='';
+      finalPhotoWrap.appendChild(img);
+
+      finalName.textContent = name;
+      finalBadge.textContent = 'USUARIO';
+      fieldName.textContent = name;
+      fieldAge.textContent = extra.age;
+      fieldCity.textContent = extra.city;
+      fieldPass.textContent = pass;
+
+      document.querySelector('.page').style.opacity='0';
+      document.querySelector('.page').style.transform='scale(.99)';
+
+      stage.classList.add('visible');
+      stage.setAttribute('aria-hidden','false');
+    });
+  });
+
+  acceptBtn.addEventListener('click', ()=>{
+    window.location.href='Homepage.html';
+  });
+})();
+</script>
+</body>
+</html>

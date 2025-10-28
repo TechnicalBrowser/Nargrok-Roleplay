@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mi Wallet</title>
+<!-- Favicon actualizado -->
+<link rel="icon" href="ico.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Work Sans', sans-serif; }
+html, body { height:100%; width:100%; overflow:hidden; }
+
+body {
+  display:flex; justify-content:center; align-items:center;
+  background: url('https://i.blogs.es/d7b528/guanajuato/840_560.png') no-repeat center center fixed;
+  background-size: cover; position:relative;
+}
+
+body::before {
+  content:''; position:absolute; top:0; left:0; width:100%; height:100%;
+  backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index:0;
+}
+
+.wallet-container {
+  position:relative; z-index:1;
+  background: rgba(255,255,255,0.1); padding:40px 20px;
+  border-radius:20px; text-align:center; color:#fff;
+  backdrop-filter: blur(5px); width:90%; max-width:400px;
+}
+
+.wallet-container h1 { font-size:2.5rem; margin-bottom:20px; }
+#wallet-balance { font-size:2rem; }
+
+.btn {
+  position:absolute; bottom:30px; width:60px; height:60px;
+  border-radius:50%; border:none; font-size:2rem;
+  color:#fff; cursor:pointer; display:flex;
+  justify-content:center; align-items:center;
+  background: rgba(0,0,0,0.5); transition: background 0.3s;
+}
+
+.btn:hover { background: rgba(0,0,0,0.7); }
+
+#btn-add { right:20px; }
+#btn-subtract { left:20px; }
+</style>
+</head>
+<body>
+
+<div class="wallet-container">
+  <h1>Wallet</h1>
+  <p id="wallet-balance">$0.00 MXN</p>
+</div>
+
+<button id="btn-add" class="btn">+</button>
+<button id="btn-subtract" class="btn">-</button>
+
+<script>
+let balance = parseFloat(localStorage.getItem('walletBalance')) || 0;
+const balanceElement = document.getElementById('wallet-balance');
+const addButton = document.getElementById('btn-add');
+const subtractButton = document.getElementById('btn-subtract');
+
+// Formatear número con comas y .00
+function formatCurrency(value){
+  return value.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+function updateBalance() {
+  balanceElement.textContent = `$${formatCurrency(balance)} MXN`;
+  localStorage.setItem('walletBalance', balance);
+}
+
+// Inicializar balance
+updateBalance();
+
+// Función para pedir monto al usuario
+function pedirMonto(tipo) {
+  let input = prompt(`Ingresa el monto a ${tipo}:`);
+  let monto = parseFloat(input);
+  if(isNaN(monto) || monto < 0){
+    alert("Monto inválido 😤");
+    return;
+  }
+  if(tipo === 'sumar') balance += monto;
+  if(tipo === 'restar') {
+    balance -= monto;
+    if(balance < 0) balance = 0;
+  }
+  updateBalance();
+}
+
+addButton.addEventListener('click', () => pedirMonto('sumar'));
+subtractButton.addEventListener('click', () => pedirMonto('restar'));
+</script>
+
+</body>
+</html>
